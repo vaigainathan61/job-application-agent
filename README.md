@@ -63,7 +63,25 @@ Open http://localhost:5173. The dashboard expects the API at http://localhost:80
 override with the `VITE_API_URL` environment variable. Create a production build with
 `npm run build`.
 
+## Deployment (Docker)
+
+```bash
+cp .env.example .env   # fill in your settings
+docker compose up --build -d
+```
+
+This starts PostgreSQL and the FastAPI backend (with Playwright Chromium) on
+http://localhost:8000. Uploads and generated documents are stored in Docker volumes.
+The React dashboard can be served separately with `npm run dev` or any static host.
+
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the backend test suite and the
+frontend production build on every push and pull request.
+
 ## Roadmap
+
+All 11 phases are complete:
 
 1. Project setup and database
 2. Authentication (JWT) and user profile
@@ -72,7 +90,7 @@ override with the `VITE_API_URL` environment variable. Create a production build
 5. Job search integration
 6. ATS matching system
 7. Resume and cover letter generation (PDF/DOCX)
-8. Playwright application automation
+8. Playwright application automation (human-approved submissions only)
 9. Application tracking dashboard (React)
 10. Scheduler and email notifications
-11. Testing and deployment
+11. Testing, CI, and deployment
