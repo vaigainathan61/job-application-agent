@@ -12,3 +12,5 @@ generated_resumes/*
 !generated_resumes/.gitkeep
 generated_cover_letters/*
 !generated_cover_letters/.gitkeep
+automation_artifacts/*
+!automation_artifacts/.gitkeep

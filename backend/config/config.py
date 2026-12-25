@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     upload_dir: str = "uploads"
     tailored_resumes_dir: str = "generated_resumes"
     cover_letters_dir: str = "generated_cover_letters"
+    artifacts_dir: str = "automation_artifacts"
+    automation_headless: bool = True
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
 
