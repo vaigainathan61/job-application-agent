@@ -5,6 +5,7 @@ from backend.config.config import settings
 from backend.database.session import engine
 from backend.models.base import Base
 from backend.models import (
+    agent_config,
     analysis,
     application,
     document,
@@ -14,6 +15,7 @@ from backend.models import (
     user,
 )
 from backend.routes import (
+    agent,
     ai,
     applications,
     auth,
@@ -23,6 +25,7 @@ from backend.routes import (
     resumes,
     users,
 )
+from backend.services.scheduler import start_scheduler
 
 Base.metadata.create_all(bind=engine)
 
@@ -44,6 +47,9 @@ app.include_router(jobs.router, prefix="/jobs", tags=["jobs"])
 app.include_router(documents.router, prefix="/documents", tags=["documents"])
 app.include_router(applications.router, prefix="/applications", tags=["applications"])
 app.include_router(automation.router, prefix="/automation", tags=["automation"])
+app.include_router(agent.router, prefix="/agent", tags=["agent"])
+
+start_scheduler()
 
 
 @app.get("/")

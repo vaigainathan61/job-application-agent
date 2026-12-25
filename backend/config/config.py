@@ -15,6 +15,11 @@ class Settings(BaseSettings):
     cover_letters_dir: str = "generated_cover_letters"
     artifacts_dir: str = "automation_artifacts"
     automation_headless: bool = True
+    scheduler_enabled: bool = True
+    gmail_client_id: str = ""
+    gmail_client_secret: str = ""
+    gmail_refresh_token: str = ""
+    gmail_sender: str = ""
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
 
