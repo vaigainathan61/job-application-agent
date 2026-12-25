@@ -5,6 +5,7 @@ from backend.config.config import settings
 from backend.database.session import engine
 from backend.models.base import Base
 from backend.models import application, job, user
+from backend.routes import auth, users
 
 Base.metadata.create_all(bind=engine)
 
@@ -17,6 +18,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(auth.router, prefix="/auth", tags=["auth"])
+app.include_router(users.router, prefix="/users", tags=["users"])
 
 
 @app.get("/")
