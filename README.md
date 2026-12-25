@@ -51,6 +51,18 @@ An AI-powered job application automation platform: search for jobs, analyze job 
 
 The database tables (`users`, `jobs`, `applications`) are created automatically on startup.
 
+## Frontend (React dashboard)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The dashboard expects the API at http://localhost:8000;
+override with the `VITE_API_URL` environment variable. Create a production build with
+`npm run build`.
+
 ## Roadmap
 
 1. Project setup and database
