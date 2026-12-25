@@ -1,8 +1,6 @@
-import json
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -11,18 +9,19 @@ from backend.automation.application_agent import preview_application, submit_app
 from backend.config.config import settings
 from backend.database.session import get_db
 from backend.models.application import Application
-from backend.models.document import CoverLetter, TailoredResume
 from backend.models.job import Job
 from backend.models.profile import UserProfile
-from backend.models.resume import Resume
 from backend.models.user import User
+from backend.routes.agent import get_or_create_config
 from backend.routes.applications import get_owned_application
+from backend.services.application_fill import build_profile_payload, resolve_document_paths
+from backend.services.email_service import EmailError, notify_application_submitted
 from backend.utils.deps import get_current_user
 
 router = APIRouter()
 
 
-def get_profile_or_404(user_id: int, db: Session) -> UserProfile:
+def get_profile_or_404(user_id: int, db: Session):
     profile = db.query(UserProfile).filter(UserProfile.user_id == user_id).first()
     if profile is None:
         raise HTTPException(
@@ -32,60 +31,25 @@ def get_profile_or_404(user_id: int, db: Session) -> UserProfile:
     return profile
 
 
-def build_profile_payload(user: User, profile: UserProfile) -> dict:
-    parts = user.full_name.split()
-    return {
-        "full_name": user.full_name,
-        "first_name": parts[0] if parts else "",
-        "last_name": " ".join(parts[1:]) if len(parts) > 1 else "",
-        "email": user.email,
-        "phone": profile.phone or "",
-        "education": profile.education or "",
-        "experience": profile.experience or "",
-        "skills": ", ".join(profile.skills or []),
-        "links": json.dumps(profile.links or {}),
-    }
-
-
-def resolve_document_paths(
-    application: Application, user_id: int, db: Session
-) -> tuple[Optional[str], Optional[str]]:
-    resume_path = application.resume_path
-    cover_path = application.cover_letter_path
-    if not resume_path:
-        tailored = (
-            db.query(TailoredResume)
-            .filter(
-                TailoredResume.user_id == user_id,
-                TailoredResume.job_id == application.job_id,
-            )
-            .order_by(TailoredResume.created_at.desc())
-            .first()
+def check_daily_limit(current_user: User, db: Session) -> None:
+    config = get_or_create_config(db, current_user.id)
+    today_start = datetime.now(timezone.utc).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+    applied_today = (
+        db.query(Application)
+        .filter(
+            Application.user_id == current_user.id,
+            Application.applied_at >= today_start,
         )
-        if tailored:
-            resume_path = tailored.pdf_path
-    if not resume_path:
-        resume = (
-            db.query(Resume)
-            .filter(Resume.user_id == user_id)
-            .order_by(Resume.created_at.desc())
-            .first()
+        .count()
+    )
+    if applied_today >= config.daily_application_limit:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"Daily application limit ({config.daily_application_limit}) reached",
         )
-        if resume:
-            resume_path = resume.file_path
-    if not cover_path:
-        cover = (
-            db.query(CoverLetter)
-            .filter(
-                CoverLetter.user_id == user_id,
-                CoverLetter.job_id == application.job_id,
-            )
-            .order_by(CoverLetter.created_at.desc())
-            .first()
-        )
-        if cover:
-            cover_path = cover.pdf_path
-    return resume_path, cover_path
+    return config
 
 
 @router.post("/applications/{application_id}/preview")
@@ -147,6 +111,7 @@ def submit(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Run the preview step first and resolve any blockers",
         )
+    config = check_daily_limit(current_user, db)
     job = db.query(Job).filter(Job.id == application.job_id).first()
     if job is None:
         raise HTTPException(status_code=404, detail="Job not found")
@@ -172,6 +137,13 @@ def submit(
         application.status = "Applied"
         application.applied_at = datetime.now(timezone.utc)
         application.notes = result.get("confirmation") or "Application submitted"
+        if config.email_notifications:
+            try:
+                notify_application_submitted(
+                    current_user.email, job.job_title, job.company_name
+                )
+            except EmailError:
+                pass
     else:
         application.notes = "; ".join(result["blockers"])
     db.commit()
