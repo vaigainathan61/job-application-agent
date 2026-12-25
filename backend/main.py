@@ -4,8 +4,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.config.config import settings
 from backend.database.session import engine
 from backend.models.base import Base
-from backend.models import analysis, application, job, resume, user
-from backend.routes import ai, auth, jobs, resumes, users
+from backend.models import analysis, application, document, job, resume, user
+from backend.routes import ai, auth, documents, jobs, resumes, users
 
 Base.metadata.create_all(bind=engine)
 
@@ -24,6 +24,7 @@ app.include_router(users.router, prefix="/users", tags=["users"])
 app.include_router(resumes.router, prefix="/resumes", tags=["resumes"])
 app.include_router(ai.router, prefix="/ai", tags=["ai"])
 app.include_router(jobs.router, prefix="/jobs", tags=["jobs"])
+app.include_router(documents.router, prefix="/documents", tags=["documents"])
 
 
 @app.get("/")
