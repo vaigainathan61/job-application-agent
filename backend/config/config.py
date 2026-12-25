@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     mistral_api_key: str = ""
     ollama_base_url: str = "http://localhost:11434"
     frontend_url: str = "http://localhost:5173"
+    upload_dir: str = "uploads"
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
 

@@ -1,8 +1,3 @@
-import os
-
-os.environ["DATABASE_URL"] = "sqlite:////tmp/jobagent_test.db"
-os.environ["SECRET_KEY"] = "test-secret-key"
-
 import pytest
 from fastapi.testclient import TestClient
 
