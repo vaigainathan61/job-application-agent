@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     ollama_model: str = "llama3"
     frontend_url: str = "http://localhost:5173"
     upload_dir: str = "uploads"
+    tailored_resumes_dir: str = "generated_resumes"
+    cover_letters_dir: str = "generated_cover_letters"
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
 
