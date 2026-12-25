@@ -11,4 +11,5 @@ class ResumeResponse(BaseModel):
     original_filename: str
     file_type: str
     extracted_text: Optional[str] = None
+    parsed_data: Optional[dict] = None
     created_at: datetime
